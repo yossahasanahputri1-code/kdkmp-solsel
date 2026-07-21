@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Dashboard KDKMP</title>
+<style>
+body{font-family:Arial;margin:0;background:#f3f5f4}header{background:linear-gradient(90deg,#0d6b3d,#b71c1c);color:#fff;padding:20px}
+.wrap{max-width:1200px;margin:auto;padding:18px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.card,.panel{background:#fff;border-radius:12px;padding:15px;box-shadow:0 2px 8px #0002}
+.flex{display:grid;grid-template-columns:2fr 1fr;gap:15px}@media(max-width:800px){.flex{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:8px}th{background:#0d6b3d;color:#fff}
+.barbox{display:flex;align-items:end;height:320px;gap:8px;border-left:1px solid #999;border-bottom:1px solid #999;padding:10px}
+.bar{flex:1;background:#2e7d32;position:relative;border-radius:8px 8px 0 0}.bar:nth-child(even){background:#c62828}
+.lbl{font-size:11px;text-align:center}
+</style></head><body>
+<header><h1>Dashboard Interaktif & Data Komoditas</h1><div>KDKMP Nagari Lubuk Gadang Utara</div></header>
+<div class='wrap'>
+<div class='cards'>
+<div class='card'><b>👨 Laki-laki</b><h2>2.424</h2></div>
+<div class='card'><b>👩 Perempuan</b><h2>2.307</h2></div>
+<div class='card'><b>👥 Total</b><h2>4.731</h2></div>
+<div class='card'><b>🌾 Komoditas</b><h2>21</h2></div>
+</div><br>
+<div class='panel'>
+<input id='q' placeholder='Cari komoditas...'>
+<select id='cat'><option>Semua</option></select>
+</div><br>
+<div class='flex'>
+<div class='panel'><h3>Data Komoditas</h3><table><thead><tr><th>Komoditas</th><th>Kategori</th><th>Luas</th><th>Produksi</th><th>SDM</th><th>Nilai</th></tr></thead><tbody id='tb'></tbody></table></div>
+<div class='panel'><h3>Grafik Nilai Potensi</h3><div id='bars' class='barbox'></div></div>
+</div></div>
+<script>
+const d=[["Padi", "Pertanian", 120, "ha", 600, "ton/th", 180, 3600000000], ["Ubi Kayu", "Pertanian", 35, "ha", 250, "ton/th", 40, 750000000], ["Kacang Tanah", "Pertanian", 18, "ha", 30, "ton/th", 20, 450000000], ["Kacang Hijau", "Pertanian", 15, "ha", 22, "ton/th", 18, 330000000], ["Cabai", "Hortikultura", 20, "ha", 4, "ton/th", 15, 80000000], ["Pisang", "Hortikultura", 45, "ha", 180, "ton/th", 55, 900000000], ["Tanaman Obat", "Hortikultura", 10, "ha", 15, "ton/th", 15, 225000000], ["Sapi", "Peternakan", 150, "ekor", 150, "ekor", 35, 2250000000], ["Kerbau", "Peternakan", 90, "ekor", 90, "ekor", 25, 1620000000], ["Kambing", "Peternakan", 220, "ekor", 220, "ekor", 30, 880000000], ["Ayam", "Peternakan", 5000, "ekor", 5000, "ekor", 28, 750000000], ["Bebek", "Peternakan", 1800, "ekor", 1800, "ekor", 18, 360000000], ["Itik", "Peternakan", 1200, "ekor", 1200, "ekor", 15, 240000000], ["Perikanan", "Perikanan", 12, "ha", 65, "ton/th", 25, 975000000], ["Jagung", "Pertanian", 100, "ha", 350, "ton/th", 70, 1908500000], ["Kopi", "Perkebunan", 85, "ha", 95, "ton/th", 90, 4275000000], ["Kayu Manis", "Perkebunan", 60, "ha", 80, "ton/th", 65, 3200000000], ["Durian", "Hortikultura", 55, "ha", 150, "ton/th", 60, 2250000000], ["Manggis", "Hortikultura", 40, "ha", 110, "ton/th", 45, 1980000000], ["Madu Hutan", "Hasil Hutan", 0, "-", 6, "ton/th", 20, 720000000], ["Kelapa Sawit", "Perkebunan", 180, "ha", 3000, "ton TBS/th", 120, 7500000000]];
+const f=n=>new Intl.NumberFormat('id-ID').format(n);
+const rp=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
+const cats=[...new Set(d.map(x=>x[1]))];const sel=document.getElementById('cat');cats.forEach(c=>sel.innerHTML+=`<option>${c}</option>`);
+function render(){
+let q=document.getElementById('q').value.toLowerCase(),c=sel.value;
+let a=d.filter(x=>(c=="Semua"||x[1]==c)&&x[0].toLowerCase().includes(q));
+tb.innerHTML=a.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${f(x[2])} ${x[3]}</td><td>${f(x[4])} ${x[5]}</td><td>${x[6]}</td><td>${rp(x[7])}</td></tr>`).join("");
+let max=Math.max(...a.map(x=>x[7]));
+bars.innerHTML=a.map(x=>`<div style="flex:1"><div class='bar' style='height:${40+x[7]/max*220}px' title='${rp(x[7])}'></div><div class='lbl'>${x[0]}</div></div>`).join("");
+}
+q.oninput=render;cat.onchange=render;render();
+</script></body></html>
